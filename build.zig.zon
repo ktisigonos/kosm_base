@@ -45,8 +45,8 @@
             .hash = "kosm_css-0.0.0-oGvx3AUZAAD5QXRdG58BRc_U1OoJPn9LDE83J4TjAIfF",
         },
         .kosm_zen = .{
-            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_zen?ref=master#af145ff23345b3d9f966c3dd913835c7e22bf13d",
-            .hash = "kosm_zen-0.0.0-PJSR5I6CAQB755NCDAm0J9jszKfIfTwmeMjo_UxugHTN",
+            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_zen?ref=master#68e71f7ab8a68d26c93c101f9f8d80886b9c55a4",
+            .hash = "kosm_zen-0.0.0-PJSR5EKNAQBHEBrBYVpyXZyTZ2iZovtk2oywgRgNcEQz",
         },
         .kosm_wlr_which_key = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_wlr_which_key?ref=master#f5d7be10359704760b1fc30df42a7279be149953",
