@@ -4,6 +4,10 @@
     .fingerprint = 0x3ad1695e08e8959, // Changing this has security and trust implications.
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
+        .kosm_look = .{
+            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_look?ref=master#58c1bb94f0ac15b03e82ff49159dd7d0c1769e53",
+            .hash = "kosm_look-0.0.0-OTVvLq19AAD9enO8VCyFbRTNLCfqTbKJ8hkVyXjkbcoy",
+        },
         .kosm_counter_strike = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_counter_strike?ref=master#1c65f0161fe01e3d0843c36826999c49ef8025f7",
             .hash = "kosm_counter_strike-0.0.0-Aru-faQzAAAQZ5Bz1d9TlwLnqLUx4jm-_YrSYAwwRmgC",
@@ -149,8 +153,8 @@
             .hash = "kosm_adwsteamgtk-0.0.0-_esE6q88AACfFQA29T9hvgHFaflBQfgaJX1Kk-q_Vv8E",
         },
         .kosm = .{
-            .url = "git+https://git.nnstdios.com/ktisigonos/kosm?ref=master#d00140fbc9fa4f739cd20dbbc48c01ffce7abcb1",
-            .hash = "kosm-0.0.0-YCShst2LHABjvZe3qRcG6GT7UxPnHqQYk4AOwKoAq0Kl",
+            .url = "git+https://git.nnstdios.com/ktisigonos/kosm?ref=master#55012a9449f76b7512c221cdf6aab8907b101f09",
+            .hash = "kosm-0.0.0-YCShsmjXHADC5yeOIWiJ5vUYu73srRaq2TlaGVbYnG35",
         },
         .kosm_fastfetch = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_fastfetch?ref=master#d9d8bb22b14340546a37c9440dfa04647a8bfe1c",
@@ -162,10 +166,7 @@
         "build.zig.zon",
         "root.zig",
         "Base.zig",
-        "Fonts.zig",
-        "Look.zig",
-        "Values.zig",
-        "Mapping.zig",
+        "Settings.zig",
         "README.md",
     },
 }

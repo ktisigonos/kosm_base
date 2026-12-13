@@ -34,9 +34,11 @@ const kosm_vicinae = @import("kosm_vicinae");
 const kosm_wlr_which_key = @import("kosm_wlr_which_key");
 const kosm_zen = @import("kosm_zen");
 
-const Fonts = @import("Fonts.zig");
-const Look = @import("Look.zig");
-const Values = @import("Values.zig");
+const kosm_look = @import("kosm_look");
+const Fonts = kosm_look.Fonts;
+const Look = kosm_look.Look;
+const Values = kosm_look.Values;
+const Settings = @import("Settings.zig");
 
 /// Steam's custom CSS for its Adwaita skin. null: not riced.
 adwsteamgtk: ?kosm_adwsteamgtk.App,
@@ -169,15 +171,14 @@ comptime {
 /// The `apps` chosen, each from its `from(look.theme)`, with the look's fonts wherever an app
 /// has fonts (every family for apps taking fallbacks, the first for apps taking one, and the
 /// size for terminals, notifications, the launcher and GTK, moved by its deltas for menus,
-/// headings and small text) and each of its values set in
-/// every app having that setting; then the look's tweak.
+/// headings and small text) and each of its values set in every app having that setting. A
+/// look's changes to single apps beyond that are made afterwards, by its `_base` package.
 pub fn from(look: Look, apps: Apps) Base {
     return fromTheme(look, look.theme, apps);
 }
 
 /// Like `from`, with `theme` in place of the look's own, so a theme known only at run time (one
-/// taken from an image in the kosmos' `Params`) wears the look's fonts, values and tweak. The
-/// tweak gets the look with that theme.
+/// taken from an image in the kosmos' `Params`) wears the look's fonts and values.
 pub fn fromTheme(look: Look, theme: kosm.Theme, apps: Apps) Base {
     var base: Base = .{
         .adwsteamgtk = if (apps.has(.adwsteamgtk)) kosm_adwsteamgtk.from(theme) else null,
@@ -216,12 +217,18 @@ pub fn fromTheme(look: Look, theme: kosm.Theme, apps: Apps) Base {
         profile.live = true;
     };
     base.setValues(look.values, theme);
-    if (look.tweak) |tweak| {
-        var worn = look;
-        worn.theme = theme;
-        tweak(&base, worn);
-    }
     return base;
+}
+
+/// Hands each of `settings` that is not null to every app having that setting: the keyboard to
+/// Hyprland, the editor to kitty. Call it after `from`; a kosmos' own later assignments win.
+pub fn setSettings(base: *Base, settings: Settings) void {
+    if (base.hyprland) |*hyprland| if (settings.keyboard) |keyboard| {
+        hyprland.keyboard = keyboard;
+    };
+    if (base.kitty) |*kitty| if (settings.editor) |editor| {
+        kitty.advanced.editor = editor;
+    };
 }
 
 /// Hands the fonts to every app with fonts; with no family, only the sizes, so each program
@@ -327,7 +334,6 @@ fn setValues(base: *Base, values: Values, theme: kosm.Theme) void {
     }
     if (base.kitty) |*kitty| {
         if (values.padding) |padding| kitty.window.window_padding_width = .all(@floatFromInt(padding));
-        if (values.editor) |editor| kitty.advanced.editor = editor;
         if (kittyBlur(values.blur)) |blur| kitty.colors.background_blur = blur;
         if (active_border) |color| kitty.window.active_border_color = .{ .color = color };
         if (inactive_border) |color| kitty.window.inactive_border_color = color;
@@ -431,7 +437,6 @@ fn setHyprland(hyprland: *kosm_hyprland.App, values: Values, colors: HyprlandCol
     if (values.shadow.render_power) |power| hyprland.decoration.shadow.render_power = power;
     if (cursor_theme) |name| hyprland.cursor_theme = name;
     if (values.cursor.size) |size| hyprland.cursor_size = size;
-    if (values.keyboard) |keyboard| hyprland.keyboard = keyboard;
 }
 
 /// foot's fonts: every family at the size, in fallback order.
@@ -703,8 +708,6 @@ test "each shared value reaches every app having that setting" {
             .shadow = .{ .range = 15, .render_power = 3 },
             .cursor = .{ .name = "Bibata", .size = 24 },
             .icon_theme = "Papirus",
-            .keyboard = .{ .layouts = &.{.{ .layout = "us" }} },
-            .editor = "nvim",
             .blur = .{ .enabled = false, .size = 0, .passes = 3 },
         };
         break :blk look;
@@ -747,7 +750,6 @@ test "each shared value reaches every app having that setting" {
     try testing.expectEqual(3, hyprland.decoration.shadow.render_power.?);
     try testing.expectEqualStrings("Bibata", hyprland.cursor_theme.?);
     try testing.expectEqual(24, hyprland.cursor_size.?);
-    try testing.expectEqualStrings("us", hyprland.keyboard.?.layouts[0].layout);
     try testing.expectEqual(12, base.hyprtoolkit.?.rounding_large.?);
     try testing.expectEqual(6, base.hyprtoolkit.?.rounding_small.?);
     try testing.expectEqualStrings("Papirus", base.hyprtoolkit.?.icon_theme.?);
@@ -760,7 +762,6 @@ test "each shared value reaches every app having that setting" {
     try testing.expectEqual(kosm_ghostty.values.Padding.all(10), base.ghostty.?.window_padding_y.?);
     try testing.expectEqual(kosm_foot.App.values.Pad.all(10), base.foot.?.main.pad.?);
     try testing.expectEqual(kosm_kitty.values.Edges.all(10), base.kitty.?.window.window_padding_width.?);
-    try testing.expectEqualStrings("nvim", base.kitty.?.advanced.editor.?);
     try testing.expectEqualStrings("Papirus", base.gtk.?.settings.gtk_icon_theme_name.?);
     try testing.expectEqualStrings("Papirus", base.kde.?.icon_theme.?);
     try testing.expectEqualStrings("Papirus", base.vicinae.?.icon_theme.?);
@@ -880,28 +881,20 @@ test "with no icon_theme, GTK, KDE, qt5ct, qt6ct, hyprtoolkit and Vicinae pick t
     try testing.expectEqualStrings("kosm", base.vicinae.?.icon_theme.?);
 }
 
-fn testTweak(base: *Base, look: Look) void {
-    // Runs after the values were handed out, so it sees and can override them.
-    base.ghostty.?.window_padding_x = .all(look.values.padding.? * 2);
+test "settings reach the apps having them, and none set leaves them unwritten" {
+    var base = from(test_look, .{ .only = &.{ .hyprland, .kitty } });
+    base.setSettings(.{});
+    try testing.expectEqual(null, base.hyprland.?.keyboard);
+    try testing.expectEqual(null, base.kitty.?.advanced.editor);
+    base.setSettings(.{ .keyboard = .{ .layouts = &.{.{ .layout = "us" }} }, .editor = "nvim" });
+    try testing.expectEqualStrings("us", base.hyprland.?.keyboard.?.layouts[0].layout);
+    try testing.expectEqualStrings("nvim", base.kitty.?.advanced.editor.?);
+    var without = from(test_look, .{ .only = &.{.ghostty} });
+    without.setSettings(.{ .editor = "nvim" });
+    try testing.expectEqual(null, without.kitty);
 }
 
-test "the look's tweak runs after the fonts and values are handed out" {
-    const look: Look = comptime blk: {
-        var look = test_look;
-        look.values.padding = 10;
-        look.tweak = testTweak;
-        break :blk look;
-    };
-    const base = from(look, .{ .only = &.{.ghostty} });
-    try testing.expectEqual(kosm_ghostty.values.Padding.all(20), base.ghostty.?.window_padding_x.?);
-    try testing.expectEqual(kosm_ghostty.values.Padding.all(10), base.ghostty.?.window_padding_y.?);
-}
-
-fn foregroundTweak(base: *Base, look: Look) void {
-    base.ghostty.?.foreground = look.theme.roles.accent;
-}
-
-test "a theme known only at run time wears the look, and its tweak sees that theme" {
+test "a theme known only at run time wears the look's fonts and values" {
     var lightness: f64 = 0.3;
     std.mem.doNotOptimizeAway(&lightness);
     const theme: kosm.Theme = .from(.{ .palette = .{
@@ -911,12 +904,13 @@ test "a theme known only at run time wears the look, and its tweak sees that the
     }, .mode = .dark });
     const look: Look = comptime blk: {
         var look = test_look;
-        look.tweak = foregroundTweak;
+        look.values.padding = 10;
         break :blk look;
     };
     const base = fromTheme(look, theme, .{ .only = &.{.ghostty} });
     try testing.expectApproxEqAbs(0.3, base.ghostty.?.background.?.lightness, 1e-9);
-    try testing.expectEqualStrings("#00ffff", base.ghostty.?.foreground.?.hex().slice());
+    try testing.expectEqual(kosm_ghostty.values.Padding.all(10), base.ghostty.?.window_padding_x.?);
+    try testing.expectEqual(test_fonts.size, base.ghostty.?.font_size.?);
 }
 
 test "borders set to roles follow the theme the look is worn with" {

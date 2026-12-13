@@ -1,8 +1,8 @@
 # kosm_base
 
-The base kosmos: every official app, built from a look. A look is what makes the base look
-nice: a theme, fonts, the shared values and a tweak of single apps. A kosmos picks a look and the
-apps it wants, then overrides single values:
+The base kosmos: every official app, wearing a look. A look (`kosm_look.Look`, re-exported here
+as `base.Look`) is plain data: a theme, fonts and the design values. A kosmos picks a look and the
+apps it wants, hands over its own system settings, then overrides single values:
 
 ```zig
 const kosm = @import("kosm");
@@ -16,6 +16,7 @@ const look: base.Look = .{
 
 pub fn kosmos() base.Base {
     var apps = base.from(look, .{ .except = &.{.counter_strike_2} });
+    apps.setSettings(.{ .editor = "nvim" });
     apps.kitty.?.fonts.font_size = 14;
     return apps;
 }
@@ -30,8 +31,12 @@ run time, so a look written in a script (Lua) gives a base too:
 `kosm_base.from({ theme = theme, fonts = { families = { "Maple Mono" }, size = 13 } }, "all")`.
 
 A theme known only at run time, like one taken from a wallpaper (`kosm.Image` in the kosmos'
-`Params`), wears a look through `base.fromTheme(look, theme, apps)`: the look's fonts, values
-and tweak with that theme in place of its own.
+`Params`), wears a look through `base.fromTheme(look, theme, apps)`: the look's fonts and values
+with that theme in place of its own.
+
+What a look changes in single apps beyond its theme, fonts and values (Hyprland's blur colors,
+kitty's cursor trail) is made by the look's own `kosm_<look>_base` package after `from`, which
+gives a `from(apps)` wearing the look with those changes.
 
 Hyprland's logo and splash text are off, so behind the wallpaper is the theme's background
 alone and switching wallpapers only flashes that color.
@@ -103,44 +108,12 @@ A look with no family hands out only the sizes, so each program keeps its own fo
 
 ## Look
 
-| Field | Meaning |
-|---|---|
-| `theme` | the colors every app is built from |
-| `fonts` | the fonts above |
-| `values` | the shared values below; default: none set |
-| `tweak` | `fn (base: *Base, look: Look) void`, run last to change single apps; null: none |
-
-## A look from traits
-
-A theme taken from an image carries the image's traits (`kosm.Traits`: how busy, soft, glowing,
-flat, blurry it is, and how opaque a window must be at each blur for text to read).
-`look.fromTraits(theme, mapping)` wears `look` in that theme and derives its translucency and
-shared values from the traits; `look.fromImage(image, options, mapping)` does the same with the
-theme taken from `image` (a `kosm.Image` in the kosmos' `Params`) as `options`
-(`kosm.Image.Options`) says. A theme without traits keeps the look's values. Fonts, tweak and
-every value not derived stay the look's; assign any value afterwards to override it.
-
-Each value of `base.Mapping` is a `Rule`: the traits in `from` (a `Mix`, one optional
-`Contributor` per trait with its `weight` and the trait values `low` and `high` its part rises
-between, `Mapping.rising` or `Mapping.falling`) averaged by weight, bent by `curve` (a
-`kosm.Curve.Bezier`, straight by default) and placed within `range` (`n..n` pins the value).
-
-| Field | Derived value, default mix and range |
-|---|---|
-| `alpha` | the theme's `background_alpha`: higher for busy, lower for flat or blurry pictures, 0.6..1; raised, at most to the max, until text reads at the strongest blur in range |
-| `blur_size`, `blur_passes` | ranges, not rules: the least blur at which text reads at that alpha; 0..10 and 2..4 |
-| `rounding` | rounder for softer and blurrier pictures, square for crisp ones; 0..16 |
-| `rounding_power` | nearer a square for crisper pictures, 2 a circle; 2..4 |
-| `gaps_inner`, `gaps_outer` | smaller for busier pictures; 2..6 and 4..12 |
-| `border_size` | thinner for softer pictures; 1..3 |
-| `padding` | roomier for softer pictures; 6..14 |
-| `shadow_range`, `shadow_render_power` | wider and slower to fade for softer pictures; 4..20 and 2..4 |
-| `glow_range`, `glow_render_power` | wider and slower to fade the more the picture glows, 0 turning it off; 0..15 and 2..4 |
-| `glow_color` | `bool`: `glow.active` takes the color of what glows in the picture, `glow.inactive` following it; default false, so glows match the borders |
+`base.Look`, `base.Fonts`, `base.Values` and `base.Mapping` are `kosm_look`'s; its README has
+their fields, the literal look and a look derived from an image's traits.
 
 ## Shared values
 
-`from` sets each value of `look.values` in every app having that setting. A value left null is
+`from` sets each value of `look.values` (`kosm_look.Values`) in every app having that setting. A value left null is
 not written, so each program's own default applies.
 
 | Field | Apps |
@@ -161,5 +134,13 @@ not written, so each program's own default applies.
 | `blur.passes` | Hyprland's `decoration.blur.passes` |
 | `cursor.name`, `cursor.size` | GTK's cursor theme and size, Hyprland's `XCURSOR_*` and `HYPRCURSOR_*`; null name picks the `cursor` app's theme, and the size is also the one `cursor` tells Hyprland to reload at |
 | `icon_theme` | GTK's, KDE's, qt5ct's and qt6ct's, hyprtoolkit's and Vicinae's icon theme; null picks the `icons` app's theme |
+
+## Settings
+
+System settings are no look's: they are the user's own. `base.setSettings(settings)`, called
+after `from`, hands each one set to every app having it; one left null is not written.
+
+| Field | Apps |
+|---|---|
 | `keyboard` | Hyprland's `input.kb_*` (a `kosm.Keyboard`) |
 | `editor` | kitty's `editor` |

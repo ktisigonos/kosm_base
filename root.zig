@@ -1,21 +1,24 @@
-//! The base kosmos: the official apps a kosmos chooses, from a look.
+//! The base kosmos: the official apps a kosmos chooses, wearing a look.
 
 const std = @import("std");
+const kosm_look = @import("kosm_look");
 
 /// Every official app; a kosmos returns one, built with `from`.
 pub const Base = @import("Base.zig");
-/// What makes the base look nice: a theme, fonts, shared values and a tweak of the apps.
-pub const Look = @import("Look.zig");
-/// The fonts the base hands to every app with fonts.
-pub const Fonts = @import("Fonts.zig");
-/// Settings several apps share, set once for every app having them.
-pub const Values = @import("Values.zig");
-/// How `Look.fromTraits` turns a source's traits into the shared values: each a mix of traits,
-/// through a curve, into a range.
-pub const Mapping = @import("Mapping.zig");
-/// The chosen apps from a look.
+/// System settings that are no look's (keyboard layouts, the editor), handed to every app
+/// having them by `Base.setSettings`.
+pub const Settings = @import("Settings.zig");
+/// The look the base wears: a theme, fonts and design values (`kosm_look.Look`).
+pub const Look = kosm_look.Look;
+/// A look's fonts (`kosm_look.Fonts`).
+pub const Fonts = kosm_look.Fonts;
+/// A look's design values, set once for every app having them (`kosm_look.Values`).
+pub const Values = kosm_look.Values;
+/// How `Look.fromTraits` turns a source's traits into the look's values (`kosm_look.Mapping`).
+pub const Mapping = kosm_look.Mapping;
+/// The chosen apps wearing a look.
 pub const from = Base.from;
-/// The chosen apps from a look, worn with another theme, which may be known only at run time.
+/// The chosen apps wearing a look with another theme, which may be known only at run time.
 pub const fromTheme = Base.fromTheme;
 /// The base itself as a kosmos, `kosm apply kosm_base`: every app in the literal look
 /// (`Look.default`). It fails where an app edits a file the machine lacks (a game not installed).
