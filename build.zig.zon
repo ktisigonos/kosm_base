@@ -5,8 +5,8 @@
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .kosm_look = .{
-            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_look?ref=master#58c1bb94f0ac15b03e82ff49159dd7d0c1769e53",
-            .hash = "kosm_look-0.0.0-OTVvLq19AAD9enO8VCyFbRTNLCfqTbKJ8hkVyXjkbcoy",
+            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_look?ref=master#524c20ea5bede74b04316cae6699795b9a19dfd1",
+            .hash = "kosm_look-0.0.0-OTVvLpZ_AAAlTCkllQTgUdySoV8RB9z0dnzpZBlI1Pj_",
         },
         .kosm_counter_strike = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_counter_strike?ref=master#1c65f0161fe01e3d0843c36826999c49ef8025f7",

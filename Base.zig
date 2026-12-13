@@ -381,11 +381,18 @@ fn setValues(base: *Base, values: Values, theme: kosm.Theme) void {
         theme.variations.state.inactive.apply(active)
     else
         inactive_border;
+    const active_shadow = if (values.shadow.active) |color| color.resolve(theme) else null;
+    const inactive_shadow = if (values.shadow.inactive) |color| color.resolve(theme) else if (active_shadow) |active|
+        theme.variations.state.inactive.apply(active)
+    else
+        null;
     if (base.hyprland) |*hyprland| setHyprland(hyprland, values, .{
         .active_border = active_border,
         .inactive_border = set_inactive_border,
         .active_glow = set_active_glow orelse active_border,
         .inactive_glow = inactive_glow,
+        .active_shadow = active_shadow,
+        .inactive_shadow = inactive_shadow,
     }, cursor_theme);
 }
 
@@ -412,6 +419,8 @@ const HyprlandColors = struct {
     inactive_border: ?kosm.Color,
     active_glow: ?kosm.Color,
     inactive_glow: ?kosm.Color,
+    active_shadow: ?kosm.Color,
+    inactive_shadow: ?kosm.Color,
 };
 
 /// Hyprland's shared values.
@@ -435,6 +444,8 @@ fn setHyprland(hyprland: *kosm_hyprland.App, values: Values, colors: HyprlandCol
     if (values.rounding_power) |power| hyprland.decoration.rounding_power = power;
     if (values.shadow.range) |range| hyprland.decoration.shadow.range = range;
     if (values.shadow.render_power) |power| hyprland.decoration.shadow.render_power = power;
+    if (colors.active_shadow) |color| hyprland.decoration.shadow.color = .solid(color);
+    if (colors.inactive_shadow) |color| hyprland.decoration.shadow.color_inactive = .solid(color);
     if (cursor_theme) |name| hyprland.cursor_theme = name;
     if (values.cursor.size) |size| hyprland.cursor_size = size;
 }
@@ -930,6 +941,22 @@ test "borders set to roles follow the theme the look is worn with" {
     try testing.expectEqual(kosm.hex("ffff00"), base.kitty.?.window.inactive_border_color.?);
     try testing.expectEqual(kosm_hyprland.values.Gradient.solid(kosm.hex("ff0000")), base.hyprland.?.general.col.active_border.?);
     try testing.expectEqual(kosm_hyprland.values.Gradient.solid(kosm.hex("ffff00")), base.hyprland.?.general.col.inactive_border.?);
+}
+
+test "shadows take the look's colors, the inactive one dimmed from the active unless set" {
+    const Gradient = kosm_hyprland.values.Gradient;
+    var look = test_look;
+    const own = from(look, .all).hyprland.?.decoration.shadow;
+    look.values.shadow.active = .{ .role = .accent };
+    const accented = from(look, .all);
+    const shadow = accented.hyprland.?.decoration.shadow;
+    try testing.expectEqual(Gradient.solid(accented.theme.roles.accent), shadow.color.?);
+    try testing.expectEqual(Gradient.solid(accented.theme.variations.state.inactive.apply(accented.theme.roles.accent)), shadow.color_inactive.?);
+    try testing.expect(!std.meta.eql(own.color, shadow.color));
+
+    look.values.shadow.inactive = .{ .role = .info };
+    const set = from(look, .all);
+    try testing.expectEqual(Gradient.solid(set.theme.roles.info), set.hyprland.?.decoration.shadow.color_inactive.?);
 }
 
 test "an inactive role is the role dimmed, for the unfocused borders and glow alike" {
