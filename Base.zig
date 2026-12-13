@@ -27,7 +27,7 @@ const kosm_icons = @import("kosm_icons");
 const kosm_kde = @import("kosm_kde");
 const kosm_kitty = @import("kosm_kitty");
 const kosm_nvim = @import("kosm_nvim");
-const kosm_ohmyposh = @import("kosm_ohmyposh");
+const kosm_oh_my_posh = @import("kosm_oh_my_posh");
 const kosm_qtct = @import("kosm_qtct");
 const kosm_tuios = @import("kosm_tuios");
 const kosm_vicinae = @import("kosm_vicinae");
@@ -88,7 +88,7 @@ kitty: ?kosm_kitty.App,
 /// Neovim's highlight groups and terminal colors. null: not riced.
 nvim: ?kosm_nvim.App,
 /// Oh My Posh's whole prompt config: its layout and palette. null: not riced.
-ohmyposh: ?kosm_ohmyposh.App,
+oh_my_posh: ?kosm_oh_my_posh.App,
 /// qt5ct's and qt6ct's color schemes; needs their configs. null: not riced.
 qtct: ?kosm_qtct.App,
 /// tuios' theme; needs its config.toml. null: not riced.
@@ -127,7 +127,7 @@ pub const App = enum {
     kde,
     kitty,
     nvim,
-    ohmyposh,
+    oh_my_posh,
     qtct,
     tuios,
     vicinae,
@@ -203,7 +203,7 @@ pub fn fromTheme(look: Look, theme: kosm.Theme, apps: Apps) Base {
         .kde = if (apps.has(.kde)) kosm_kde.from(theme) else null,
         .kitty = if (apps.has(.kitty)) kosm_kitty.from(theme) else null,
         .nvim = if (apps.has(.nvim)) kosm_nvim.from(theme) else null,
-        .ohmyposh = if (apps.has(.ohmyposh)) kosm_ohmyposh.from(theme) else null,
+        .oh_my_posh = if (apps.has(.oh_my_posh)) kosm_oh_my_posh.from(theme) else null,
         .qtct = if (apps.has(.qtct)) kosm_qtct.from(theme) else null,
         .tuios = if (apps.has(.tuios)) kosm_tuios.from(theme) else null,
         .vicinae = if (apps.has(.vicinae)) kosm_vicinae.from(theme) else null,
@@ -467,7 +467,7 @@ fn pangoFamilies(families: []const []const u8) []const u8 {
 const testing = std.testing;
 const adapters = blk: {
     var list: []const kosm.Adapter = &.{};
-    for (.{ kosm_adwsteamgtk, kosm_blender, kosm_commet, kosm_counter_strike, kosm_counter_strike_2, kosm_cursor, kosm_dunst, kosm_equibop, kosm_fastfetch, kosm_firefox, kosm_fontconfig, kosm_foot, kosm_ghostty, kosm_gtk, kosm_hyprland, kosm_hyprmouse, kosm_hyprpaper, kosm_hyprtoolkit, kosm_icons, kosm_kde, kosm_kitty, kosm_nvim, kosm_ohmyposh, kosm_qtct, kosm_tuios, kosm_vicinae, kosm_wlr_which_key, kosm_zen }) |package| {
+    for (.{ kosm_adwsteamgtk, kosm_blender, kosm_commet, kosm_counter_strike, kosm_counter_strike_2, kosm_cursor, kosm_dunst, kosm_equibop, kosm_fastfetch, kosm_firefox, kosm_fontconfig, kosm_foot, kosm_ghostty, kosm_gtk, kosm_hyprland, kosm_hyprmouse, kosm_hyprpaper, kosm_hyprtoolkit, kosm_icons, kosm_kde, kosm_kitty, kosm_nvim, kosm_oh_my_posh, kosm_qtct, kosm_tuios, kosm_vicinae, kosm_wlr_which_key, kosm_zen }) |package| {
         for (@typeInfo(package).@"struct".decl_names) |declaration| {
             if (@TypeOf(@field(package, declaration)) != kosm.Adapter) continue;
             const adapter = @field(package, declaration);

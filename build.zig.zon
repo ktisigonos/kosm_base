@@ -4,6 +4,10 @@
     .fingerprint = 0x3ad1695e08e8959, // Changing this has security and trust implications.
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
+        .kosm_oh_my_posh = .{
+            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_oh_my_posh?ref=master#850a8251ef3a36bad9bcae3b767140cf2c6de5c3",
+            .hash = "kosm_oh_my_posh-0.0.0--0PxgfpvAACyqQ8q5XbiDZXuMBgGxOSYkMipzAgzDX02",
+        },
         .kosm_look = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_look?ref=master#524c20ea5bede74b04316cae6699795b9a19dfd1",
             .hash = "kosm_look-0.0.0-OTVvLpZ_AAAlTCkllQTgUdySoV8RB9z0dnzpZBlI1Pj_",
@@ -67,10 +71,6 @@
         .kosm_qtct = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_qtct?ref=master#d43cacba9419899c2d83e3aebe6a221921466693",
             .hash = "kosm_qtct-0.0.0-7kQIaf9vAACuhmCnZhpD6U4TQHRIJZO9au0qLBVXN--O",
-        },
-        .kosm_ohmyposh = .{
-            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_ohmyposh?ref=master#6003965ebb70fc93137cea67bd18e27944aaae78",
-            .hash = "kosm_ohmyposh-0.0.0-asUeM5JuAADOCnL2BOUhXJjKqZC6DKQ7vZ-bWGmMgSKJ",
         },
         .kosm_nvim = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_nvim?ref=master#39ed97e16740f5562a7de7a5bf5b0e5fe38c31d4",

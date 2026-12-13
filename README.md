@@ -68,9 +68,9 @@ Apps that edit a program's own file need that file: `commet` (its Flatpak's
 `counter_strike_2` and `blender` write into their programs' folders (the game's, Blender's
 version folder), which they create when missing, so leave them out on a machine without the program.
 `fastfetch` owns `~/.config/fastfetch/config.jsonc` whole and replaces one written by hand, so lay
-fastfetch out through the app's fields (`kosm_fastfetch`'s README) or leave it out. `ohmyposh`
+fastfetch out through the app's fields (`kosm_fastfetch`'s README) or leave it out. `oh_my_posh`
 owns `~/.config/oh-my-posh/kosm.json` the same way; point `oh-my-posh init` at it, and run
-`oh-my-posh enable reload` once so open shells follow an apply (`kosm_ohmyposh`'s README).
+`oh-my-posh enable reload` once so open shells follow an apply (`kosm_oh_my_posh`'s README).
 `icons` writes BeautyLine in the theme's colors to `~/.local/share/icons/kosm` (thousands of files,
 shown as one line in a diff), which GTK, KDE, qt5ct, qt6ct, hyprtoolkit and Vicinae then pick; `kosm_icons`' README has a
 system theme instead.
