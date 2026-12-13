@@ -29,8 +29,8 @@
             .hash = "kosm_toml-0.0.0-BgmamBfgAABKTg0Hg88vysOK58Mv6msl43HNa8HH1dBr",
         },
         .kosm_lua = .{
-            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_lua?ref=master#ac851ddd859d68ed03601feb0baf38e5271b1363",
-            .hash = "kosm_lua-0.0.0-lA6UWHJWBADrgO9dCFC7v7_T8GW_It5LUDFXs2y4sFfi",
+            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_lua?ref=master#68c57f2d122c16aa8a984a7ec03f713b40aa6507",
+            .hash = "kosm_lua-0.0.0-lA6UWPRiBABBYxea3wbrX3Sqe-rmyI2adgIT7C6BCDkP",
         },
         .kosm_keyvalues = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_keyvalues?ref=master#006530cc8d96b0b68a950731b9ce6462e6f250d7",
