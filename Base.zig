@@ -396,13 +396,6 @@ fn setValues(base: *Base, values: Values, theme: kosm.Theme) void {
     }, cursor_theme);
 }
 
-/// Whether windows glow: as the look says, else on when the glow reaches into them at all.
-fn glowEnabled(glow: Values.Glow) ?bool {
-    if (glow.enabled) |enabled| return enabled;
-    const range = glow.range orelse return null;
-    return range > 0;
-}
-
 /// How far shadows reach for an app that has no switch for them: 0 when they are off.
 fn shadowRange(shadow: Values.Shadow) ?u32 {
     if (shadow.enabled == false) return 0;
@@ -442,7 +435,7 @@ fn setHyprland(hyprland: *kosm_hyprland.App, values: Values, colors: HyprlandCol
     if (colors.active_border) |color| hyprland.general.col.active_border = .solid(color);
     if (colors.inactive_border) |color| hyprland.general.col.inactive_border = .solid(color);
     if (values.glow.range) |range| hyprland.decoration.glow.range = range;
-    if (glowEnabled(values.glow)) |enabled| hyprland.decoration.glow.enabled = enabled;
+    if (values.glow.enabled) |enabled| hyprland.decoration.glow.enabled = enabled;
     if (values.glow.render_power) |power| hyprland.decoration.glow.render_power = power;
     if (colors.active_glow) |color| hyprland.decoration.glow.color = .solid(color);
     if (colors.inactive_glow) |color| hyprland.decoration.glow.color_inactive = .solid(color);
@@ -838,11 +831,11 @@ test "blur on at size 0 stays on, and a size alone turns nothing on or off" {
     try testing.expectEqual(null, sized_base.vicinae.?.launcher_window.material);
 }
 
-test "a glow reaches Hyprland, on above range 0, in the borders' colors unless it has its own" {
+test "a glow reaches Hyprland, in the borders' colors unless it has its own" {
     const Gradient = kosm_hyprland.values.Gradient;
     var look = test_look;
     look.values.borders = .{ .active = .{ .color = kosm.hex("808080") }, .inactive = .{ .color = kosm.hex("202020") } };
-    look.values.glow = .{ .range = 8, .render_power = 2 };
+    look.values.glow = .{ .enabled = true, .range = 8, .render_power = 2 };
     const glowing = from(look, .all).hyprland.?.decoration.glow;
     try testing.expect(glowing.enabled.?);
     try testing.expectEqual(8, glowing.range.?);
@@ -850,7 +843,7 @@ test "a glow reaches Hyprland, on above range 0, in the borders' colors unless i
     try testing.expectEqual(Gradient.solid(kosm.hex("808080")), glowing.color.?);
     try testing.expectEqual(Gradient.solid(kosm.hex("202020")), glowing.color_inactive.?);
 
-    look.values.glow = .{ .range = 0, .active = .{ .role = .warning } };
+    look.values.glow = .{ .enabled = false, .range = 0, .active = .{ .role = .warning } };
     const off = from(look, .all);
     const warning = off.theme.roles.warning;
     try testing.expect(!off.hyprland.?.decoration.glow.enabled.?);
@@ -877,6 +870,9 @@ test "a glow or shadow turned off stays off however far it reaches" {
 
     look.values.glow = .{ .enabled = true, .range = 0 };
     try testing.expect(from(look, .all).hyprland.?.decoration.glow.enabled.?);
+
+    look.values.glow = .{ .range = 8 };
+    try testing.expectEqual(null, from(look, .all).hyprland.?.decoration.glow.enabled);
 }
 
 test "values left null leave every app's setting unwritten" {

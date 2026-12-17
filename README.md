@@ -128,7 +128,7 @@ not written, so each program's own default applies.
 | `shadow.enabled` | Hyprland's `decoration.shadow.enabled`; when false, Vicinae's `shadow_size` and Blender's `shadow_range` are 0 |
 | `shadow.range`, `shadow.render_power` | Hyprland's `decoration.shadow`; the range also Vicinae's `shadow_size` and Blender's `shadow_range` (menu shadows, times its `shadow_scale`) |
 | `shadow.active`, `shadow.inactive` | Hyprland's `decoration.shadow.color`, `color_inactive`; a role or a color, as `borders.active`; null inactive: derived from `shadow.active` through the theme's `state.inactive`; both null: Hyprland's own |
-| `glow.enabled` | Hyprland's `decoration.glow.enabled`; null: on above range 0 and off at 0 |
+| `glow.enabled` | Hyprland's `decoration.glow.enabled` |
 | `glow.range`, `glow.render_power` | Hyprland's `decoration.glow` |
 | `glow.active` | Hyprland's `decoration.glow.color`; a role or a color, as `borders.active`; null: the active border's color |
 | `glow.inactive` | Hyprland's `decoration.glow.color_inactive`; a role or a color; null: derived from `glow.active` through the theme's `state.inactive` when that is set, else the inactive border's color |
