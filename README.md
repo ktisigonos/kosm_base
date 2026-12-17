@@ -125,9 +125,11 @@ not written, so each program's own default applies.
 | `rounding_power` | Hyprland's `decoration.rounding_power` |
 | `gaps.inner`, `gaps.outer` | Hyprland's `general.gaps_in`, `general.gaps_out` |
 | `padding` | Ghostty's `window-padding-x` and `-y`, kitty's `window_padding_width`, foot's `pad` |
+| `shadow.enabled` | Hyprland's `decoration.shadow.enabled`; when false, Vicinae's `shadow_size` and Blender's `shadow_range` are 0 |
 | `shadow.range`, `shadow.render_power` | Hyprland's `decoration.shadow`; the range also Vicinae's `shadow_size` and Blender's `shadow_range` (menu shadows, times its `shadow_scale`) |
 | `shadow.active`, `shadow.inactive` | Hyprland's `decoration.shadow.color`, `color_inactive`; a role or a color, as `borders.active`; null inactive: derived from `shadow.active` through the theme's `state.inactive`; both null: Hyprland's own |
-| `glow.range`, `glow.render_power` | Hyprland's `decoration.glow`, turned on above range 0 and off at 0 |
+| `glow.enabled` | Hyprland's `decoration.glow.enabled`; null: on above range 0 and off at 0 |
+| `glow.range`, `glow.render_power` | Hyprland's `decoration.glow` |
 | `glow.active` | Hyprland's `decoration.glow.color`; a role or a color, as `borders.active`; null: the active border's color |
 | `glow.inactive` | Hyprland's `decoration.glow.color_inactive`; a role or a color; null: derived from `glow.active` through the theme's `state.inactive` when that is set, else the inactive border's color |
 | `blur.enabled` | whether windows blur at all, apart from how far (on, Hyprland's xray and blur effects keep working at size 0): Hyprland's `decoration.blur.enabled`, Ghostty's `background-blur` (`false` when off), kitty's `background_blur` (0 when off), foot's `blur` in both color themes and Vicinae's `material` (`blur` or `none`); the terminals' own blur is drawn by compositors offering it, such as KDE, while Hyprland blurs on its own |

@@ -309,7 +309,7 @@ fn setValues(base: *Base, values: Values, theme: kosm.Theme) void {
     }
     if (base.blender) |*blender| {
         blender.rounding = values.rounding;
-        blender.shadow_range = values.shadow.range;
+        blender.shadow_range = shadowRange(values.shadow);
         blender.border_size = values.border_size;
     }
     if (base.equibop) |*equibop| if (values.rounding) |rounding| {
@@ -358,7 +358,7 @@ fn setValues(base: *Base, values: Values, theme: kosm.Theme) void {
         if (icon_theme) |name| vicinae.icon_theme = name;
         if (values.rounding) |rounding| vicinae.launcher_window.rounding = rounding;
         if (values.border_size) |size| vicinae.launcher_window.client_side_decorations.border_width = size;
-        if (values.shadow.range) |range| vicinae.launcher_window.client_side_decorations.shadow_size = range;
+        if (shadowRange(values.shadow)) |range| vicinae.launcher_window.client_side_decorations.shadow_size = range;
         if (values.blur.enabled) |enabled| vicinae.launcher_window.material = if (enabled) .blur else .none;
         if (active_border) |color| vicinae.colors.core.border = color;
     }
@@ -396,6 +396,19 @@ fn setValues(base: *Base, values: Values, theme: kosm.Theme) void {
     }, cursor_theme);
 }
 
+/// Whether windows glow: as the look says, else on when the glow reaches into them at all.
+fn glowEnabled(glow: Values.Glow) ?bool {
+    if (glow.enabled) |enabled| return enabled;
+    const range = glow.range orelse return null;
+    return range > 0;
+}
+
+/// How far shadows reach for an app that has no switch for them: 0 when they are off.
+fn shadowRange(shadow: Values.Shadow) ?u32 {
+    if (shadow.enabled == false) return 0;
+    return shadow.range;
+}
+
 /// Ghostty's `background-blur`: `false` when blur is off, else its size as the intensity, or
 /// `true` when it is on with no size.
 fn ghosttyBlur(blur: Values.Blur) ?kosm_ghostty.values.BackgroundBlur {
@@ -428,10 +441,8 @@ fn setHyprland(hyprland: *kosm_hyprland.App, values: Values, colors: HyprlandCol
     if (values.border_size) |size| hyprland.general.border_size = size;
     if (colors.active_border) |color| hyprland.general.col.active_border = .solid(color);
     if (colors.inactive_border) |color| hyprland.general.col.inactive_border = .solid(color);
-    if (values.glow.range) |range| {
-        hyprland.decoration.glow.enabled = range > 0;
-        hyprland.decoration.glow.range = range;
-    }
+    if (values.glow.range) |range| hyprland.decoration.glow.range = range;
+    if (glowEnabled(values.glow)) |enabled| hyprland.decoration.glow.enabled = enabled;
     if (values.glow.render_power) |power| hyprland.decoration.glow.render_power = power;
     if (colors.active_glow) |color| hyprland.decoration.glow.color = .solid(color);
     if (colors.inactive_glow) |color| hyprland.decoration.glow.color_inactive = .solid(color);
@@ -442,6 +453,7 @@ fn setHyprland(hyprland: *kosm_hyprland.App, values: Values, colors: HyprlandCol
     if (values.gaps.outer) |outer| hyprland.general.gaps_out = .all(outer);
     if (values.rounding) |rounding| hyprland.decoration.rounding = rounding;
     if (values.rounding_power) |power| hyprland.decoration.rounding_power = power;
+    if (values.shadow.enabled) |enabled| hyprland.decoration.shadow.enabled = enabled;
     if (values.shadow.range) |range| hyprland.decoration.shadow.range = range;
     if (values.shadow.render_power) |power| hyprland.decoration.shadow.render_power = power;
     if (colors.active_shadow) |color| hyprland.decoration.shadow.color = .solid(color);
@@ -850,6 +862,23 @@ test "a glow reaches Hyprland, on above range 0, in the borders' colors unless i
     try testing.expectEqual(Gradient.solid(own.theme.roles.info), own.hyprland.?.decoration.glow.color_inactive.?);
 }
 
+test "a glow or shadow turned off stays off however far it reaches" {
+    var look = test_look;
+    look.values.glow = .{ .enabled = false, .range = 8 };
+    look.values.shadow = .{ .enabled = false, .range = 15 };
+    const base = from(look, .all);
+    const decoration = base.hyprland.?.decoration;
+    try testing.expect(!decoration.glow.enabled.?);
+    try testing.expectEqual(8, decoration.glow.range.?);
+    try testing.expect(!decoration.shadow.enabled.?);
+    try testing.expectEqual(15, decoration.shadow.range.?);
+    try testing.expectEqual(0, base.vicinae.?.launcher_window.client_side_decorations.shadow_size.?);
+    try testing.expectEqual(0, base.blender.?.shadow_range.?);
+
+    look.values.glow = .{ .enabled = true, .range = 0 };
+    try testing.expect(from(look, .all).hyprland.?.decoration.glow.enabled.?);
+}
+
 test "values left null leave every app's setting unwritten" {
     const base = from(test_look, .all);
     try testing.expectEqual(null, base.hyprland.?.general.border_size);
@@ -858,6 +887,8 @@ test "values left null leave every app's setting unwritten" {
     try testing.expectEqual(null, base.kitty.?.window.window_padding_width);
     try testing.expectEqual(null, base.hyprland.?.general.col.inactive_border);
     try testing.expectEqual(null, base.hyprland.?.decoration.blur.enabled);
+    try testing.expectEqual(null, base.hyprland.?.decoration.glow.enabled);
+    try testing.expectEqual(null, base.hyprland.?.decoration.shadow.enabled);
     try testing.expectEqual(null, base.vicinae.?.launcher_window.rounding);
     try testing.expectEqual(null, base.vicinae.?.launcher_window.material);
     try testing.expectEqual(null, base.dunst.?.global.corner_radius);
