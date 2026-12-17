@@ -9,8 +9,8 @@
             .hash = "kosm_oh_my_posh-0.0.0--0PxgfpvAACyqQ8q5XbiDZXuMBgGxOSYkMipzAgzDX02",
         },
         .kosm_look = .{
-            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_look?ref=master#524c20ea5bede74b04316cae6699795b9a19dfd1",
-            .hash = "kosm_look-0.0.0-OTVvLpZ_AAAlTCkllQTgUdySoV8RB9z0dnzpZBlI1Pj_",
+            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_look?ref=master#d7352118ebe20c9758c4930b5f27ef52ccc4fd2d",
+            .hash = "kosm_look-0.0.0-OTVvLkeHAAAFICGd8J7KxbrKdYqloYaw5rpmRe0VKEfa",
         },
         .kosm_counter_strike = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_counter_strike?ref=master#1c65f0161fe01e3d0843c36826999c49ef8025f7",
@@ -109,8 +109,8 @@
             .hash = "kosm_hyprmouse-0.0.0-wK1Xw5EdAABH-N-zDW9dlxMmjG8nKnjCauzRhbzVd6tT",
         },
         .kosm_hyprland = .{
-            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_hyprland?ref=master#42ff139f2e9c74233cdc7572cc96e91ac24baff2",
-            .hash = "kosm_hyprland-0.0.0-C-yls0VQAwD7JgR-UyU31ZBEqW2_lJJ1UNNHYO-CSy55",
+            .url = "git+https://git.nnstdios.com/ktisigonos/kosm_hyprland?ref=master#aea9015b8c89d7b47daa04d1f77ff17c3cecd385",
+            .hash = "kosm_hyprland-0.0.0-C-yls3FUAwAjzG_yndoxqv1z5Vay6tXJxj_RNJ_lX6DY",
         },
         .kosm_gtk = .{
             .url = "git+https://git.nnstdios.com/ktisigonos/kosm_gtk?ref=master#e728f67f08dae8bbe7e460c3a180b771dd40188a",
